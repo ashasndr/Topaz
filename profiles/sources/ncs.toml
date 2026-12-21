@@ -1,0 +1,27 @@
+extends = "_base"
+name = "NCS"
+
+columns = ["Date", "Brand", "Genre", "Artists", "Title", "Duration", "BPM", "Key"]
+
+# not actually a genre and should be excluded
+[[filters]]
+field = "Genre"
+exclude = ["EP", "Double Single", "Album", "Compilation"]
+
+[derived.Colour]
+from = "Genre"
+map = { Trap = "#7DFF4B", Electro = "#FFFF13", "Melodic Dubstep" = "#41FFFC", Synthwave = "#C86BFF" }
+# default inherited from _base
+
+[derived.Emoji]
+from = "Genre"
+map = { Trap = ":GreenCircle:", Electro = ":YellowCircle:", "Melodic Dubstep" = ":CyanCircle:", Synthwave = ":PurpleCircle:" }
+
+[derived.BrandEmoji]
+from = "Brand"
+default = ""
+map = { I = ":internetsounds:" }
+
+[resolve]
+# preference order
+channels = ["NoCopyrightSounds", "NCS Arcade"]

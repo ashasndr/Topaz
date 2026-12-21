@@ -1,0 +1,5 @@
+extends = "_base"
+name = "Topaz"
+delimiter = ","
+columns = ["Date", "Brand", "Genre", "Artists", "Title", "Duration", "BPM", "Key", "Colour", "Emoji", "BrandEmoji", "_", "_", "_"]
+has_header = true
