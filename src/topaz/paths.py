@@ -47,4 +47,4 @@ def resolve_profile(name, kind, root=None, allow_private=False):
             f"profile {name!r} starts with '_' and is meant to be extended, not selected"
         )
     base = profiles_dir() if root is None else Path(root)
-    return base / kind / "{name}.toml"
+    return base / kind / f"{name}.toml"
