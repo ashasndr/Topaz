@@ -1,5 +1,6 @@
 """
-    the in-memory ranking and its csv serialisation (spec section 9).
+    the in-memory ranking and its csv serialization
+    dataset usage as is
 """
 
 import csv
