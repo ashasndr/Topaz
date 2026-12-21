@@ -3,6 +3,9 @@ name = "NCS"
 
 columns = ["Date", "Brand", "Genre", "Artists", "Title", "Duration", "BPM", "Key"]
 
+# if the catalogue dump carries a header row
+has_header = true
+
 # not actually a genre and should be excluded
 [[filters]]
 field = "Genre"
