@@ -54,24 +54,36 @@ def write_dataset(dataset, target):
         write_csv(dataset, handle)
 
 
+def write_text(text, target):
+    if target in (None, "-"):
+        print(text)
+        return
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(text + "\n")
+
+
+def apply_month(dataset, profile, args):
+    if not args.month:
+        return
+    if not profile.date_field:
+        raise TopazError(
+            f"--month needs a date_field, which {profile.path.name} does not declare"
+        )
+    try:
+        since, until = month_bounds(args.month)
+    except ValueError as exc:
+        raise TopazError(str(exc)) from None
+    filter_by_date(dataset, profile.date_field, since, until)
+    if not args.title:
+        args.title = month_title(args.month)
+
+
 def run_import(args):
     if not args.source:
         raise TopazError("import needs a source profile (-p/--source)")
     profile = load_source(args.source)
     dataset = import_text(read_input(args), profile)
-
-    if args.month:
-        if not profile.date_field:
-            raise TopazError(
-                f"--month needs a date_field, which {profile.path.name} does not declare"
-            )
-        try:
-            since, until = month_bounds(args.month)
-        except ValueError as exc:
-            raise TopazError(str(exc)) from None
-        filter_by_date(dataset, profile.date_field, since, until)
-        if not args.title:
-            args.title = month_title(args.month)
+    apply_month(dataset, profile, args)
 
     if args.data_out:
         write_dataset(dataset, args.data_out)
