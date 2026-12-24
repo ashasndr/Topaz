@@ -1,0 +1,29 @@
+# aggregate demo:
+# separate averages for the main channel and sub-labels such as internetsounds
+[export.text]
+format = "{Placement}. {Emoji}{BrandEmoji} **{Artists:join(\", \")} - {Title}** | {Score}/{max_score} - {Reasoning}"
+band_separator = "-=-=-= {band} =-=-=-"
+
+[[export.text.aggregates]]
+name = "avg_main"
+stat = "mean"
+field = "Score"
+where = { Brand = "N" }
+
+[[export.text.aggregates]]
+name = "avg_is"
+stat = "mean"
+field = "Score"
+where = { Brand = "I" }
+
+[[export.text.aggregates]]
+name = "count_is"
+stat = "count"
+field = "Score"
+where = { Brand = "I" }
+
+[export.text.prepend]
+file = "# Ranking {source} {title}"
+
+[export.text.append]
+file = "### Averages: {avg_main:.1f} (main), {avg_is:.1f} (IS, {count_is} tracks), {avg_score:.1f} (combined)"
