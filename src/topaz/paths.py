@@ -34,6 +34,13 @@ def buffer_path():
     return last_dir() / "buffer.txt"
 
 
+def last_dataset_path():
+    """
+        for --recover
+    """
+    return last_dir() / "dataset.csv"
+
+
 def resolve_profile(name, kind, root=None, allow_private=False):
     """
         bare name -> <root>/<kind>/<name>.toml. a name containing a slash or ending in .toml is used as an actual path
