@@ -1,0 +1,64 @@
+# the fade keys below do nothing yet, and ms_before_drop / overflow / max_width still fail at load until implemented.
+
+# export.video can of course be in the same file as another export profile
+[export.video]
+width = 1920
+height = 1080
+fps = 30
+order = "ascending"
+ms_per_track = 15000
+clip_start_s = 53
+audio_fade_ms = 1000
+video_fade_ms = 1000
+background = "#000000"
+font = "Sans"
+
+[export.video.elements.Placement]
+text = "#{Placement}"
+font_size = 90
+anchor = "tl"
+x = 40
+y = 30
+color = "{Colour}"
+outline = "auto"
+outline_width = 4
+
+[export.video.elements.Title]
+text = "{Title}"
+font_size = 64
+anchor = "bl"
+x = 40
+y = 120
+color = "{Colour}"
+outline = "auto"
+outline_width = 3
+
+[export.video.elements.Artists]
+text = "{Artists:join(\", \")}"
+font_size = 44
+anchor = "bl"
+x = 40
+y = 60
+color = "{Colour}"
+outline = "auto"
+outline_width = 3
+
+[export.video.elements.Score]
+text = "[{Score}/{max_score}]"
+font_size = 72
+anchor = "br"
+x = 40
+y = 60
+color = "{Colour}"
+outline = "auto"
+outline_width = 4
+
+[export.video.elements.Reasoning]
+text = "{Reasoning}"
+font_size = 50
+anchor = "mc"
+x = 0
+y = 0
+color = "#FFFFFF"
+outline = "auto"
+outline_width = 4
