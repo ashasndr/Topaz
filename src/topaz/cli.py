@@ -205,7 +205,7 @@ def load_dataset(args):
     separator = profile.list_separator if profile else DEFAULT_LIST_SEPARATOR
 
     if not args.data_in:
-        raise TopazError("export needs a dataset (-d/--data-in)")
+        raise TopazError("needs a dataset (-d/--data-in)")
     if args.data_in == "-":
         dataset = read_csv(sys.stdin, separator)
     else:
