@@ -9,7 +9,9 @@ from topaz import __version__, clipboard
 from topaz.dataset import DEFAULT_LIST_SEPARATOR, read_csv, write_csv
 from topaz.errors import TopazError
 from topaz.export_text import render_text
+from topaz.export_video import VideoExport, render_video
 from topaz.importer import filter_by_date, import_text, month_bounds, month_title
+from topaz.media import download_missing
 from topaz.paths import last_dataset_path
 from topaz.profile import load_export, load_source
 from topaz.rank import rank
@@ -58,6 +60,8 @@ def _io_parser():
                         help="read input from file ('-' for stdin)")
     parser.add_argument("-F", "--out", dest="out", action=Ordered, metavar="FILE",
                         help="write text output to file ('-' for stdout)")
+    parser.add_argument("-V", "--video-out", dest="out", action=Ordered, metavar="FILE",
+                        help="render video output to file")
     parser.add_argument("-d", "--data-in", metavar="FILE",
                         help="read dataset from csv ('-' for stdin)")
     parser.add_argument("-D", "--data-out", metavar="FILE",
@@ -81,6 +85,8 @@ def build_parser():
                            help="parse input and write a dataset")
     subcommands.add_parser("export", parents=[shared],
                            help="render a dataset through an export profile")
+    subcommands.add_parser("download", parents=[shared],
+                           help="download the #1 search result for each track")
     rank_parser = subcommands.add_parser(
         "rank", parents=[shared], help="score a dataset in $EDITOR and render it"
     )
@@ -175,6 +181,12 @@ def apply_month(dataset, profile, args):
 def render_exports(dataset, ranking, args):
     for name, targets in pair_exports(getattr(args, "io_order", None)):
         export = load_export(name)
+        if isinstance(export, VideoExport):
+            for target in targets:
+                if target in (CLIPBOARD, STDOUT, "-"):
+                    raise TopazError(f"video export '{name}' writes to a file. give -V FILE")
+                render_video(dataset, export, target, ranking=ranking, title=args.title, subtitle=args.subtitle)
+            continue
         text = render_text(
             dataset, export, ranking,
             title=args.title, subtitle=args.subtitle, warn=ranking is None,
@@ -228,6 +240,13 @@ def run_export(args):
     return 0
 
 
+def run_download(args):
+    profile = load_source(args.source) if args.source else None
+    dataset, ranking = load_dataset(args)
+    download_missing(dataset, profile, ranking)
+    return 0
+
+
 def run_rank(args):
     if not args.source:
         raise TopazError("rank needs a source profile (-p/--source)")
@@ -266,7 +285,7 @@ def run_rank(args):
     return 0
 
 
-COMMANDS = {"import": run_import, "export": run_export, "rank": run_rank}
+COMMANDS = {"import": run_import, "export": run_export, "rank": run_rank, "download": run_download}
 
 
 def main(argv=None):

@@ -376,10 +376,14 @@ def load_source(name, root=None):
 def load_export(name, root=None):
     """
         load an export profile
+        ([export.video], [export.text])
     """
     path = resolve_profile(name, "exports", root)
     raw = _read_toml(path)
     export = raw.get("export", {})
+    if "video" in export and "text" not in export:
+        from topaz.export_video import load_video_export
+        return load_video_export(name, root)
     text_raw = export.get("text")
     if text_raw is None:
         raise ProfileError(path, "has no [export.text] section")
