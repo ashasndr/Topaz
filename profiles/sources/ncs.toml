@@ -11,10 +11,44 @@ has_header = true
 field = "Genre"
 exclude = ["EP", "Double Single", "Album", "Compilation"]
 
+[[filters]]
+field = "Brand"
+exclude = ["I"]
+
 [derived.Colour]
 from = "Genre"
-map = { Trap = "#7DFF4B", Electro = "#FFFF13", "Melodic Dubstep" = "#41FFFC", Synthwave = "#C86BFF" }
-# default inherited from _base
+
+[derived.Colour.map]
+Ambient = "#A2F2FF"
+"Bass House" = "#FFFF00"
+Breaks = "#FF81FF"
+"Chillout" = "#A2F2FF"
+"Drum & Bass" = "#FF81FF"
+Drumstep = "#FF0059"
+Dubstep = "#FF0059"
+Electro = "#FFFF00"
+Funk = "#FF6D01"
+"Future Bass" = "#C56EFF"
+"Future House" = "#FBBC04"
+Garage = "#B7B7B7"
+"Glitch Hop" = "#69FFC2"
+Hardcore = "#FF00FF"
+Hardstyle = "#FF00FF"
+"Hip Hop" = "#38761D"
+House = "#FBBC04"
+"Jersey Club" = "#C56EFF"
+"Melodic Bass" = "#00C9FF"
+"Melodic Dubstep" = "#00C9FF"
+Midtempo = "#00C4B1"
+Moombahcore = "#69FFC2"
+Moombahton = "#FBBC04"
+Phonk = "#1155CC"
+Rock = "#B00B67"
+Synthpop = "#FF6D01"
+Synthwave = "#FF6D01"
+Techno = "#66666"
+Trance = "#DCFB8A"
+Trap = "#6DE438"
 
 [derived.Emoji]
 from = "Genre"
