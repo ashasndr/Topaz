@@ -51,6 +51,13 @@ def test_one_export_two_files():
     assert pairs == [("a", ["1.md", "2.md"])]
 
 
+def test_video_out_pairs_like_a_file_target():
+    pairs = pair_exports(order_for([
+        "export", "-d", "x.csv", "-x", "a", "-V", "out.mp4",
+    ]))
+    assert pairs == [("a", ["out.mp4"])]
+
+
 def test_targets_after_each_export_stay_with_it():
     pairs = pair_exports(order_for([
         "export", "-d", "x.csv",

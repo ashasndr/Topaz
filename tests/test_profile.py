@@ -160,6 +160,19 @@ def test_export_requires_format(write_profile, tmp_path):
         load_export("bad", root=tmp_path)
 
 
+def test_load_export_dispatches_to_video(write_profile, tmp_path):
+    from topaz.export_video import VideoExport
+
+    write_profile(
+        "[export.video]\nwidth = 320\n\n[export.video.elements.T]\ntext = \"{Title}\"\n",
+        name="vid.toml",
+        kind="exports",
+    )
+    export = load_export("vid", root=tmp_path)
+    assert isinstance(export, VideoExport)
+    assert export.width == 320
+
+
 def test_export_unknown_stat_rejected(write_profile, tmp_path):
     write_profile(
         '[export.text]\nformat = "x"\n'
