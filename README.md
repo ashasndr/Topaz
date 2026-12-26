@@ -1,7 +1,9 @@
 # Topaz.
-Topaz is a tool meant to be versatile, to help people make rankings.
+![](./img/TopazLogo128.webp)
+
+Topaz is a feature-rich and versatile tool meant to help people make ranking videos and texts.
 It serves as a follow up to rkf, an old bash script of mine, and rkall, the tool I used to render a five hour long ranking video.
-The main difference with RKF is that Topaz is meant to be compatible with more than just one medium: instead of just text, you can also do CSVs, Videos (not done yet), and perhaps even more later.
+The main difference with RKF is that Topaz is meant to be compatible with more than just one medium: instead of just text, you can also do CSVs, Videos, and perhaps even more later.
 
 Both of these tools were made ages ago. Rkall was an absolute horror in terms of code and I plan on taking that codebase to my grave, and rkf was pretty decent at what it did, but I couldn't just continue with a bash script to make the ambitious plans and ideas I had for this. This really went through too many WIPs that were too ambitious (initally i wanted to make a tool with GUI in rust...), so I decided to focus on what I really personally needed: a CLI, exports, and more consistent data.
 
@@ -24,13 +26,14 @@ Without nix: `PYTHONPATH=src python3 -m topaz <command>`.
 
 ### Commands
 
-Three subcommands share the same flags. Lowercase is input, uppercase is outputs:
+Four subcommands share the same flags. Lowercase is input, uppercase is outputs:
 
 | flag | meaning |
 |---|---|
 | `-c` / `-f FILE` | Read raw input from the clipboard / a file (`-` = stdin) |
 | `-d FILE` | Read a dataset csv (`-` = stdin) |
 | `-C` / `-F FILE` | Write text output to the clipboard / a file (`-` = stdout) |
+| `-V FILE` | Render video output to a file |
 | `-D FILE` | write the dataset csv |
 | `-p NAME` | Source profile |
 | `-x NAME` | Exporting profile |
@@ -40,6 +43,8 @@ Three subcommands share the same flags. Lowercase is input, uppercase is outputs
 - `topaz import -p ncs -f dump.tsv -D out.csv`: parse raw input into a dataset.
 - `topaz rank -p ncs -f dump.tsv -x ncs-emoji -C`: import, score in `$EDITOR`, render. `-r` resumes the last buffer, `--no-ties` skips the tie prompt.
 - `topaz export -d out.csv -x ncs-plain -F ranking.md`: render a dataset again without re-ranking.
+- `topaz download -d out.csv -p ncs`: download the first youtube search results for each track, cached in `~/.cache/topaz` (needs `yt-dlp`).
+- `topaz export -d out.csv -x my-video -V ranking.mp4`: cut a clip from each downloaded song and concatenate them into one ranking video with text
 
 Each `-x` applies to every `-F`/`-C` that follows it, so one profile can write multiple targets at once (`-x ncs-emoji -CF ranking.md`). a target typed before any `-x` fills the first export that has none of its own. 
 
@@ -75,6 +80,7 @@ For all of these profiles, there are examples readily available in `profiles/` i
 - [Import/source](./profiles/sources/ncs.toml)
 - [Export](./profiles/exports/ncs-emoji.toml)
 - [Export with split aggregate for InternetSounds](./profiles/exports/ncs-split.toml)
+- [Video export](./profiles/exports/ncs-vid.toml)
 
 #### Source profiles (`sources/`)
 
@@ -107,7 +113,11 @@ Describes how a dataset becomes text/dc style markdown:
 | `[export.text.prepend]` / `[export.text.append]` | `file` renders once before/after all entries, `band` renders on band changes |
 | `[[export.text.aggregates]]` | `name`, `stat` (`mean`, `median`, `min`, `max`, `count`, `sum`), `field`, optional `where = { Column = "value" }`; exposed as `{name}` in templates |
 
-More will be added later for the video version of the exports.
+Video export profiles carry `[export.video]` instead of `[export.text]`. They cut a `ms_per_track`(*)-long clip starting at `clip_start_s` into each downloaded track, concatenate the clips in ranking order, and render the elements as an ASS (yes, that's the name of it) overlay timed to those clips. The dataset needs the fields the elements reference (e.g. `Colour` for `ncs-vid`).
+
+(*) -> temporary until drop detection gets added
+
+This is still in an early stage, fades aren't added and more features may get added in the near future.
 
 #### Template names
 

@@ -38,6 +38,7 @@ ELEMENT_KEYS = {
     "text",
     "font",
     "font_size",
+    "bold",
     "anchor",
     "x",
     "y",
@@ -71,6 +72,7 @@ class VideoElement:
     color: str
     outline: str
     outline_width: int
+    bold: bool = False
 
 
 @dataclass(frozen=True)
@@ -188,6 +190,9 @@ def _build_element(path, name, spec):
     for label, value in (("color", color), ("outline", outline)):
         if value != "auto" and "{" not in value:
             _check_hex(path, value, f"{key}.{label}")
+    bold = spec.get("bold", False)
+    if not isinstance(bold, bool):
+        raise ProfileError(path, "must be a bool", key=f"{key}.bold")
     return VideoElement(
         name=name,
         text=spec["text"],
@@ -199,6 +204,7 @@ def _build_element(path, name, spec):
         color=color,
         outline=outline,
         outline_width=spec.get("outline_width", 2),
+        bold=bold,
     )
 
 
@@ -300,7 +306,8 @@ def build_ass(export, entries, globals_, ranking):
     for element in export.elements:
         lines.append(
             f"Style: {element.name},{element.font or export.font},{element.font_size},"
-            f"&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,"
+            f"&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,"
+            f"{-1 if element.bold else 0},0,0,0,"
             f"100,100,0,0,1,{element.outline_width},0,"
             f"{ANCHORS[element.anchor]},0,0,0,1"
         )

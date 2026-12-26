@@ -386,7 +386,7 @@ def load_export(name, root=None):
         return load_video_export(name, root)
     text_raw = export.get("text")
     if text_raw is None:
-        raise ProfileError(path, "has no [export.text] section")
+        raise ProfileError(path, "has no [export.text] or [export.video] section")
     if "format" not in text_raw:
         raise ProfileError(path, "is required", key="export.text.format")
 

@@ -16,6 +16,7 @@ font = "Sans"
 [export.video.elements.Placement]
 text = "#{Placement}"
 font_size = 90
+bold = true
 anchor = "tl"
 x = 40
 y = 30
@@ -46,6 +47,7 @@ outline_width = 3
 [export.video.elements.Score]
 text = "[{Score}/{max_score}]"
 font_size = 72
+bold = true
 anchor = "br"
 x = 40
 y = 60
