@@ -1,5 +1,5 @@
 # Topaz.
-Topaz is a tool meant to be a versatile, to help people make rankings.
+Topaz is a tool meant to be versatile, to help people make rankings.
 It serves as a follow up to rkf, an old bash script of mine, and rkall, the tool I used to render a five hour long ranking video.
 The main difference with RKF is that Topaz is meant to be compatible with more than just one medium: instead of just text, you can also do CSVs, Videos (not done yet), and perhaps even more later.
 
