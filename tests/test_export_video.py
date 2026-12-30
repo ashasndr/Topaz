@@ -170,6 +170,77 @@ def test_ncs_vid_template_loads(profiles_root):
     assert by_name["Title"].bold is False
 
 
+def test_run_ffmpeg_reads_progress_and_checks_the_exit_code(monkeypatch, tmp_path):
+    import io
+
+    commands = []
+
+    class fake_process:
+        def __init__(self, command, **kwargs):
+            commands.append(command)
+            self.stdout = io.StringIO(
+                "out_time_us=7500000\nout_time_us=N/A\nprogress=end\n"
+            )
+
+        def wait(self):
+            return 0
+
+    fractions = []
+
+    class recorder:
+        active = True
+
+        def __init__(self, label):
+            pass
+
+        def update(self, fraction, note=""):
+            fractions.append(fraction)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(export_video.subprocess, "Popen", fake_process)
+    monkeypatch.setattr(export_video, "_ffmpeg_command", lambda *args: ["ffmpeg", "-i", "x"])
+    monkeypatch.setattr(export_video.progress, "Bar", recorder)
+
+    # two files x 15s = 30s total, so 7.5s done is a quarter
+    export_video._run_ffmpeg(make_export(), tmp_path / "out.mp4",
+                             [tmp_path / "a.webm", tmp_path / "b.webm"], "/tmp/x.ass")
+    assert "-progress" in commands[0]
+    assert fractions == [0.25, 1.0]
+
+
+def test_run_ffmpeg_failure_is_a_loud_error(monkeypatch, tmp_path):
+    import io
+
+    class fake_process:
+        def __init__(self, command, **kwargs):
+            self.stdout = io.StringIO("")
+
+        def wait(self):
+            return 1
+
+    class recorder:
+        active = False
+
+        def __init__(self, label):
+            pass
+
+        def update(self, fraction, note=""):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(export_video.subprocess, "Popen", fake_process)
+    monkeypatch.setattr(export_video, "_ffmpeg_command", lambda *args: ["ffmpeg"])
+    monkeypatch.setattr(export_video.progress, "Bar", recorder)
+
+    with pytest.raises(TopazError, match="ffmpeg failed"):
+        export_video._run_ffmpeg(make_export(), tmp_path / "out.mp4",
+                                 [tmp_path / "a.webm"], "/tmp/x.ass")
+
+
 def test_bold_key_parses(write_profile, tmp_path):
     write_video_profile(write_profile, VIDEO_TOML.replace(
         'text = "{Title}"', 'text = "{Title}"\nbold = true'))

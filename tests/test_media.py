@@ -74,3 +74,32 @@ def test_search_without_results_is_an_error(monkeypatch):
     monkeypatch.setattr(media, "_run", lambda command, what: result())
     with pytest.raises(TopazError, match="no search result"):
         media._search("nothing")
+
+
+def test_download_reports_progress(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    directory = media.downloads_dir()
+    directory.mkdir(parents=True)
+    (directory / "abc.webm").write_bytes(b"")
+    media.save_cache({"cxsmpx liar": {"youtube_id": "abc", "path": "abc.webm"}})
+    monkeypatch.setattr(media, "_fetch", lambda query, d: {"youtube_id": "def", "path": "def.webm"})
+
+    updates = []
+
+    class recorder:
+        active = False
+
+        def __init__(self, label):
+            pass
+
+        def update(self, fraction, note=""):
+            updates.append(fraction)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(media.progress, "Bar", recorder)
+    dataset = Dataset(entries=[entry("CXSMPX", "liar"), entry("ROY KNOX", "The Fall")])
+    media.download_missing(dataset, None)
+    # cached track, then fetch start + end for the missing one
+    assert updates == [0.5, 0.5, 1.0]
