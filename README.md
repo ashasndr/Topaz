@@ -106,7 +106,7 @@ Describe how raw input becomes a dataset:
 
 #### Export profiles (`exports/`)
 
-Describes how a dataset becomes text/dc style markdown:
+Describes how a dataset becomes text/dc-style markdown:
 
 | key | meaning |
 |---|---|
@@ -115,7 +115,7 @@ Describes how a dataset becomes text/dc style markdown:
 | `[export.text.prepend]` / `[export.text.append]` | `file` renders once before/after all entries, `band` renders on band changes |
 | `[[export.text.aggregates]]` | `name`, `stat` (`mean`, `median`, `min`, `max`, `count`, `sum`), `field`, optional `where = { Column = "value" }`; exposed as `{name}` in templates |
 
-Video export profiles carry `[export.video]` instead of `[export.text]`. They cut a `ms_per_track`(*)-long clip starting at `clip_start_s` into each downloaded track, concatenate the clips in ranking order, and render the elements as an ASS (yes, that's the name of it) overlay timed to those clips. The dataset needs the fields the elements reference (e.g. `Colour` for `ncs-vid`).
+Video export profiles carry `[export.video]` instead of `[export.text]`. They cut a `ms_per_track`-long clip starting at `clip_start_s`(*) into each downloaded track, concatenate the clips in ranking order, and render the elements as an ASS (yes, that's the name of it) overlay timed to those clips. The dataset needs the fields the elements reference (e.g. `Colour` for `ncs-vid`).
 
 (*) -> temporary until drop detection gets added
 
