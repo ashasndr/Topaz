@@ -11,6 +11,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
+from topaz import progress
 from topaz.errors import TopazError
 from topaz.export_text import DEFAULT_RANKING, entry_context, global_context
 from topaz.paths import cache_dir
@@ -125,17 +126,24 @@ def download_missing(dataset, profile, ranking=None):
     query_template = (profile.resolve if profile else {}).get("query", DEFAULT_QUERY)
     globals_ = global_context(dataset, dataset.entries, ranking, (), None, None)
 
+    total = len(dataset.entries)
+    bar = progress.Bar("download")
     changed = False
-    for entry in dataset.entries:
+    for index, entry in enumerate(dataset.entries, 1):
         key = media_key(entry)
         record = cache.get(key)
         if record and (directory / record["path"]).exists():
+            bar.update(index / total, f"{entry.display()} (cached)")
             continue
+        bar.update((index - 1) / total, entry.display())
         context = entry_context(entry, globals_, ranking)
         query = render(query_template, context, "resolve.query")
         cache[key] = _fetch(query, directory)
         changed = True
-        print(f"downloaded {entry.display()} -> {cache[key]['youtube_id']}", file=sys.stderr)
+        if not bar.active:
+            print(f"downloaded {entry.display()} -> {cache[key]['youtube_id']}", file=sys.stderr)
+        bar.update(index / total, entry.display())
+    bar.close()
     if changed:
         save_cache(cache)
     return cache

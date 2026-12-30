@@ -5,7 +5,7 @@
 import argparse
 import sys
 
-from topaz import __version__, clipboard
+from topaz import __version__, clipboard, progress
 from topaz.dataset import DEFAULT_LIST_SEPARATOR, read_csv, write_csv
 from topaz.errors import TopazError
 from topaz.export_text import render_text
@@ -72,6 +72,8 @@ def _io_parser():
                         help="keep rows from this month only")
     parser.add_argument("--title", help="title available to templates")
     parser.add_argument("--subtitle", help="subtitle available to templates")
+    parser.add_argument("--no-progress", action="store_true",
+                        help="disable the progress bar (also: TOPAZ_NO_PROGRESS=1)")
     return parser
 
 
@@ -290,6 +292,7 @@ COMMANDS = {"import": run_import, "export": run_export, "rank": run_rank, "downl
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
+    progress.set_enabled(False if args.no_progress else None)
     try:
         return COMMANDS[args.command](args)
     except TopazError as exc:

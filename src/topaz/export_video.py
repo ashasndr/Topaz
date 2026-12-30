@@ -403,7 +403,34 @@ def _ffmpeg_command(export, output, files, ass_path):
 
 
 def _run_ffmpeg(export, output, files, ass_path):
-    subprocess.run(_ffmpeg_command(export, output, files, ass_path), check=True)
+    """
+        run ffmpeg, driving a progress bar from its -progress output.
+        the pipe is always drained, even when the bar is off, so ffmpeg
+        never blocks on a full buffer.
+    """
+    command = _ffmpeg_command(export, output, files, ass_path)
+    total = len(files) * export.ms_per_track / 1000
+    command = (
+        command[:1]
+        + ["-nostats", "-progress", "pipe:1", "-stats_period", "0.5"]
+        + command[1:]
+    )
+    bar = progress.Bar("export")
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    for line in process.stdout:
+        if line.startswith("out_time_us="):
+            try:
+                done = int(line.strip().split("=")[1]) / 1_000_000
+            except ValueError:
+                continue  # ffmpeg prints N/A before the first frame
+            bar.update(done / total, f"{done:.0f}/{total:.0f}s")
+        elif line.startswith("progress=end"):
+            bar.update(1.0, f"{total:.0f}s")
+    process.stdout.close()
+    code = process.wait()
+    bar.close()
+    if code != 0:
+        raise TopazError(f"ffmpeg failed with exit code {code}")
 
 
 def render_video(dataset, export, output, ranking=None, title=None, subtitle=None,

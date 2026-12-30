@@ -39,6 +39,7 @@ Four subcommands share the same flags. Lowercase is input, uppercase is outputs:
 | `-x NAME` | Exporting profile |
 | `--month YYYY-MM` | keep rows whose `date_field` falls in that month. (also supplies a default title, like express title in the old version) |
 | `--title`, `--subtitle` | strings available to templates |
+| `--no-progress` | disable the progress bar (also `TOPAZ_NO_PROGRESS=1`; bars only show on a terminal anyway) |
 
 - `topaz import -p ncs -f dump.tsv -D out.csv`: parse raw input into a dataset.
 - `topaz rank -p ncs -f dump.tsv -x ncs-emoji -C`: import, score in `$EDITOR`, render. `-r` resumes the last buffer, `--no-ties` skips the tie prompt.
