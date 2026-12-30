@@ -11,6 +11,7 @@ Both of these tools were made ages ago. Rkall was an absolute horror in terms of
 - I like stones. I mainly thought of pink and white topaz, associated with focus, truth, clear thinking and love. Precisely what I want when making a ranking and not going through painstakingly repetitive video editing / fiddling with text.
 - Topaz is a cool word. It sounds very elegant.
 - I like the character Topaz from HSR
+- Insert extra bullshit here 🗣️
 
 ## Quick guide
 
@@ -105,7 +106,7 @@ Describe how raw input becomes a dataset:
 
 #### Export profiles (`exports/`)
 
-Describes how a dataset becomes text/dc style markdown:
+Describes how a dataset becomes text/dc-style markdown:
 
 | key | meaning |
 |---|---|
@@ -114,7 +115,7 @@ Describes how a dataset becomes text/dc style markdown:
 | `[export.text.prepend]` / `[export.text.append]` | `file` renders once before/after all entries, `band` renders on band changes |
 | `[[export.text.aggregates]]` | `name`, `stat` (`mean`, `median`, `min`, `max`, `count`, `sum`), `field`, optional `where = { Column = "value" }`; exposed as `{name}` in templates |
 
-Video export profiles carry `[export.video]` instead of `[export.text]`. They cut a `ms_per_track`(*)-long clip starting at `clip_start_s` into each downloaded track, concatenate the clips in ranking order, and render the elements as an ASS (yes, that's the name of it) overlay timed to those clips. The dataset needs the fields the elements reference (e.g. `Colour` for `ncs-vid`).
+Video export profiles carry `[export.video]` instead of `[export.text]`. They cut a `ms_per_track`-long clip starting at `clip_start_s`(*) into each downloaded track, concatenate the clips in ranking order, and render the elements as an ASS (yes, that's the name of it) overlay timed to those clips. The dataset needs the fields the elements reference (e.g. `Colour` for `ncs-vid`).
 
 (*) -> temporary until drop detection gets added
 
@@ -124,7 +125,7 @@ This is still in an early stage, drop detection isn't added and more features ma
 
 `{Name}` substitutes a value, `{Artists:join(", ")}` joins a list field, `{avg_score:.1f}` formats a number, `{{` and `}}` are literal braces
 
-`{?name}...{/}` renders its content only when `name` is non-empty — `None`, `""` and `[]` count as empty, but `0` still renders. Useful for optional lines, e.g. `{?subtitle}\n-# {subtitle}{/}` adds the subtitle line only when a subtitle was given (this is what keeps the stray `-#` out of exports). No nesting; an unknown name or a missing `{/}` is an error.
+`{?name}...{/}` renders its content only when the `name` variable is non-empty: `None`, `""` and `[]` count as empty. Useful for optional lines, e.g. `{?subtitle}\n-# {subtitle}{/}` adds the subtitle line only when a subtitle was given. This doesn't handle nesting and an unknown name or a missing `{/}` results in an error.
 
 - Per entry: every column and derived field, plus `Score`, `Reasoning`, `Placement`, `band`
 - Everywhere: `title`, `subtitle`, `source`, `count`, `avg_score`, `min_score`, `max_score`, `step`, and any extra aggregate names
