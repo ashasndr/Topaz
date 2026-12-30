@@ -116,3 +116,39 @@ def test_names_extracts_referenced_variables():
 
 def test_multiline_template(context):
     assert render("# {source} {Title}\n-# {band}", context) == "# NCS liar\n-# :heart:"
+
+
+def test_optional_block_renders_when_present(context):
+    context["subtitle"] = "my picks"
+    assert render("{?subtitle}\n-# {subtitle}{/}", context) == "\n-# my picks"
+
+
+def test_optional_block_is_dropped_when_empty(context):
+    context["subtitle"] = ""
+    assert render("# Ranking {source}{?subtitle}\n-# {subtitle}{/}", context) == "# Ranking NCS"
+
+
+def test_optional_block_treats_none_and_empty_list_as_absent(context):
+    context["subtitle"] = None
+    assert render("a{?subtitle}b{/}c", context) == "ac"
+    context["subtitle"] = []
+    assert render("a{?subtitle}b{/}c", context) == "ac"
+
+
+def test_optional_block_keeps_zero_values(context):
+    context["Placement"] = 0
+    assert render("{?Placement}{Placement}{/}", context) == "0"
+
+
+def test_optional_block_with_unknown_name_is_an_error(context):
+    with pytest.raises(TemplateError, match="unknown name"):
+        render("{?subtlte}x{/}", context)
+
+
+def test_unclosed_optional_block_is_a_stray_brace_error(context):
+    with pytest.raises(TemplateError, match="stray"):
+        render("{?subtitle}x", context)
+
+
+def test_names_includes_optional_block_conditions():
+    assert names("{?subtitle}\n-# {subtitle}{/}") == {"subtitle"}

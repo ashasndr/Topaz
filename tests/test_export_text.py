@@ -77,6 +77,19 @@ def test_golden_plain_export(dataset, ranking, profiles_root):
     assert "1. **CXSMPX, SAY3AM - liar** | 9/10 - album of the year" in out
 
 
+def test_subtitle_line_is_dropped_when_absent(dataset, ranking, profiles_root):
+    export = load_export("ncs-emoji", root=profiles_root)
+    out = render_text(dataset, export, ranking, title="August 2015")
+    assert "-#" not in out
+    assert out.startswith("# Ranking NCS August 2015\n")
+
+
+def test_subtitle_line_renders_when_given(dataset, ranking, profiles_root):
+    export = load_export("ncs-emoji", root=profiles_root)
+    out = render_text(dataset, export, ranking, title="August 2015", subtitle="bis")
+    assert "\n-# bis\n" in out
+
+
 def test_separator_emitted_once_per_band(dataset, ranking, profiles_root):
     """
         consecutive entries in the same band get one header, not one each.

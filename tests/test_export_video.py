@@ -135,6 +135,30 @@ def test_track_shorter_than_the_clip_window_is_a_loud_error(monkeypatch, tmp_pat
         )
 
 
+def test_fades_come_from_the_config(monkeypatch, tmp_path):
+    monkeypatch.setattr(export_video, "_probe", lambda path: (True, 200.0))
+    export = make_export(clip_start_s=53, video_fade_ms=1000, audio_fade_ms=500)
+    command = export_video._ffmpeg_command(
+        export, tmp_path / "out.mp4", [tmp_path / "a.webm"], "/tmp/x.ass"
+    )
+    graph = command[command.index("-filter_complex") + 1]
+    assert "fade=t=in:st=0:d=1.0" in graph
+    assert "fade=t=out:st=14.0:d=1.0" in graph
+    assert "afade=t=in:st=0:d=0.5" in graph
+    assert "afade=t=out:st=14.5:d=0.5" in graph
+
+
+def test_zero_fades_add_no_filters(monkeypatch, tmp_path):
+    monkeypatch.setattr(export_video, "_probe", lambda path: (True, 200.0))
+    export = make_export(video_fade_ms=0, audio_fade_ms=0)
+    command = export_video._ffmpeg_command(
+        export, tmp_path / "out.mp4", [tmp_path / "a.webm"], "/tmp/x.ass"
+    )
+    graph = command[command.index("-filter_complex") + 1]
+    assert ",fade=" not in graph
+    assert ",afade=" not in graph
+
+
 def test_overlay_events_align_with_the_clips(monkeypatch, tmp_path):
     element = export_video.VideoElement(
         name="Title", text="{Title}", font=None, font_size=48, anchor="tl",
@@ -162,6 +186,8 @@ def test_ncs_vid_template_loads(profiles_root):
     export = load_video_export("ncs-vid-tests", root=profiles_root)
     assert export.clip_start_s == 53
     assert export.ms_per_track == 15000
+    assert export.video_fade_ms == 1000
+    assert export.audio_fade_ms == 1000
     assert len(export.elements) == 5
     assert export.font == "Sans"
     by_name = {element.name: element for element in export.elements}
