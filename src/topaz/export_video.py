@@ -367,6 +367,8 @@ def _ffmpeg_command(export, output, files, ass_path):
         normalised, concatenated, with the ass overlay on top
     """
     slot = export.ms_per_track / 1000
+    video_fade = min(export.video_fade_ms, export.ms_per_track / 2) / 1000
+    audio_fade = min(export.audio_fade_ms, export.ms_per_track / 2) / 1000
     command = ["ffmpeg", "-y", "-v", "error"]
     parts = []
     labels = []
@@ -381,15 +383,27 @@ def _ffmpeg_command(export, output, files, ass_path):
                 f"{needed:.0f}s for a {slot:.0f}s clip at {export.clip_start_s:.0f}s"
             )
         command += ["-ss", str(export.clip_start_s), "-t", str(slot), "-i", str(path)]
-        parts.append(
+        video = (
             f"[{index}:v]scale={export.width}:{export.height},fps={export.fps},"
-            f"setsar=1,format=yuv420p,trim=duration={slot},setpts=PTS-STARTPTS[v{index}]"
+            f"setsar=1,format=yuv420p,trim=duration={slot},setpts=PTS-STARTPTS"
         )
-        parts.append(
+        if video_fade:
+            video += (
+                f",fade=t=in:st=0:d={video_fade}"
+                f",fade=t=out:st={slot - video_fade}:d={video_fade}"
+            )
+        parts.append(f"{video}[v{index}]")
+        audio = (
             f"[{index}:a]aresample=48000,"
             f"aformat=sample_fmts=fltp:channel_layouts=stereo,"
-            f"atrim=duration={slot},asetpts=PTS-STARTPTS[a{index}]"
+            f"atrim=duration={slot},asetpts=PTS-STARTPTS"
         )
+        if audio_fade:
+            audio += (
+                f",afade=t=in:st=0:d={audio_fade}"
+                f",afade=t=out:st={slot - audio_fade}:d={audio_fade}"
+            )
+        parts.append(f"{audio}[a{index}]")
         labels.append(f"[v{index}][a{index}]")
     parts.append(f"{''.join(labels)}concat=n={len(files)}:v=1:a=1[vcat][acat]")
     parts.append(f"[vcat]ass={ass_path}[v]")
