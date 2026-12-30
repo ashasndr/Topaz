@@ -130,3 +130,13 @@ This is still in an early stage, drop detection isn't added and more features ma
 - Everywhere: `title`, `subtitle`, `source`, `count`, `avg_score`, `min_score`, `max_score`, `step`, and any extra aggregate names
 
 Unknown names fail at load time.
+
+## Credits
+This project uses the following open-source libraries and utilities, and research papers:
+
+- **[Librosa](https://librosa.org/)** – Audio and music analysis
+- **[NumPy](https://numpy.org/)** – Efficient numerical computing in Python
+- **[Pytest](https://pytest.org/)** - Python test suite
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** - Downloading tracks and videos
+- **[nix](https://nixos.org/)** - Isolated shells and development environments
+- Yadati et al.: "Detecting Drops in Electronic Dance Music: Content based approaches to a socially significant music event"
