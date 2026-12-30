@@ -159,7 +159,7 @@ def test_overlay_events_align_with_the_clips(monkeypatch, tmp_path):
 
 
 def test_ncs_vid_template_loads(profiles_root):
-    export = load_video_export("ncs-vid", root=profiles_root)
+    export = load_video_export("ncs-vid-tests", root=profiles_root)
     assert export.clip_start_s == 53
     assert export.ms_per_track == 15000
     assert len(export.elements) == 5

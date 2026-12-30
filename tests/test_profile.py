@@ -27,7 +27,7 @@ def test_extends_merges_tables_key_by_key(profiles_root):
     profile = load_source("ncs", root=profiles_root)
     colour = profile.derived["Colour"]
     # map comes from the child, default survives from _base
-    assert colour.map["Trap"] == "#7DFF4B"
+    assert colour.map["Trap"] == "#6DE438"
     assert colour.default == "#FFFFFF"
 
 

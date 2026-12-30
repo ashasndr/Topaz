@@ -165,7 +165,7 @@ def test_import_writes_a_dataset(monkeypatch, tmp_path, profiles_root, ncs_tsv):
     assert code == 0
     rows = target.read_text(encoding="utf-8").splitlines()
     assert rows[0].startswith("Date,Brand,Genre")
-    assert len(rows) == 14  # header + 13 december entries
+    assert len(rows) == 11  # header + 10 december entries (3 brand "I" rows are filtered out)
 
 
 def test_month_supplies_the_default_title(monkeypatch, tmp_path, profiles_root, ncs_tsv):

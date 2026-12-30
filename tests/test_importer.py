@@ -13,7 +13,7 @@ def test_imports_fixture_and_applies_derived(profiles_root, ncs_tsv):
     assert first.fields["Artists"] == ["CXSMPX", "SAY3AM"]
     assert first.fields["Title"] == "liar"
     assert first.fields["Emoji"] == ":GreenCircle:"
-    assert first.fields["Colour"] == "#7DFF4B"
+    assert first.fields["Colour"] == "#6DE438"
     assert first.fields["BrandEmoji"] == ""
 
 
@@ -23,16 +23,13 @@ def test_header_row_is_skipped(profiles_root, ncs_tsv):
     assert all(entry.fields["Date"] != "Date" for entry in dataset.entries)
 
 
-def test_brand_emoji_marks_sub_label(profiles_root, ncs_tsv):
+def test_brand_emoji_marks_sub_label(profiles_root):
+    # the brand filter now drops "I" rows at import, so check the
+    # derived mapping on the profile directly
     profile = load_source("ncs", root=profiles_root)
-    dataset = import_text(ncs_tsv, profile)
-    internet_sounds = [
-        entry for entry in dataset.entries if entry.fields["Brand"] == "I"
-    ]
-    assert internet_sounds
-    assert all(
-        entry.fields["BrandEmoji"] == ":internetsounds:" for entry in internet_sounds
-    )
+    brand_emoji = profile.derived["BrandEmoji"]
+    assert brand_emoji.value_for("I") == ":internetsounds:"
+    assert brand_emoji.value_for("N") == ""
 
 
 def test_filters_drop_release_types(profiles_root, ncs_tsv):
@@ -45,9 +42,9 @@ def test_filters_drop_release_types(profiles_root, ncs_tsv):
 def test_unmapped_genre_falls_back_to_default(profiles_root, ncs_tsv):
     profile = load_source("ncs", root=profiles_root)
     dataset = import_text(ncs_tsv, profile)
-    rock = next(e for e in dataset.entries if e.fields["Genre"] == "Rock")
-    assert rock.fields["Emoji"] == ":WhiteCircle:"
-    assert rock.fields["Colour"] == "#FFFFFF"
+    pop = next(e for e in dataset.entries if e.fields["Genre"] == "Pop")
+    assert pop.fields["Emoji"] == ":WhiteCircle:"
+    assert pop.fields["Colour"] == "#FFFFFF"
 
 
 def test_short_rows_pad_and_long_rows_truncate(write_profile, tmp_path):
