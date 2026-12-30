@@ -118,7 +118,7 @@ Video export profiles carry `[export.video]` instead of `[export.text]`. They cu
 
 (*) -> temporary until drop detection gets added
 
-This is still in an early stage, fades aren't added and more features may get added in the near future.
+This is still in an early stage, drop detection isn't added and more features may get added in the near future.
 
 #### Template names
 
