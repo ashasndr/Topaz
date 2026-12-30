@@ -17,8 +17,8 @@ Both of these tools were made ages ago. Rkall was an absolute horror in terms of
 ### Running topaz
 
 ```bash
-nix-shell
-# you can also create a pip / uv environment for yourself if you prefer that, check shell.nix for the packages used.
+nix develop
+# you can also create a pip / uv environment for yourself if you prefer that, check flake.nix for the packages used.
 ./topaz --help
 ```
 
