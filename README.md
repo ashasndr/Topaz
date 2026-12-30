@@ -11,6 +11,7 @@ Both of these tools were made ages ago. Rkall was an absolute horror in terms of
 - I like stones. I mainly thought of pink and white topaz, associated with focus, truth, clear thinking and love. Precisely what I want when making a ranking and not going through painstakingly repetitive video editing / fiddling with text.
 - Topaz is a cool word. It sounds very elegant.
 - I like the character Topaz from HSR
+- Insert extra bullshit here 🗣️
 
 ## Quick guide
 
@@ -124,7 +125,7 @@ This is still in an early stage, drop detection isn't added and more features ma
 
 `{Name}` substitutes a value, `{Artists:join(", ")}` joins a list field, `{avg_score:.1f}` formats a number, `{{` and `}}` are literal braces
 
-`{?name}...{/}` renders its content only when `name` is non-empty — `None`, `""` and `[]` count as empty, but `0` still renders. Useful for optional lines, e.g. `{?subtitle}\n-# {subtitle}{/}` adds the subtitle line only when a subtitle was given (this is what keeps the stray `-#` out of exports). No nesting; an unknown name or a missing `{/}` is an error.
+`{?name}...{/}` renders its content only when the `name` variable is non-empty: `None`, `""` and `[]` count as empty. Useful for optional lines, e.g. `{?subtitle}\n-# {subtitle}{/}` adds the subtitle line only when a subtitle was given. This doesn't handle nesting and an unknown name or a missing `{/}` results in an error.
 
 - Per entry: every column and derived field, plus `Score`, `Reasoning`, `Placement`, `band`
 - Everywhere: `title`, `subtitle`, `source`, `count`, `avg_score`, `min_score`, `max_score`, `step`, and any extra aggregate names
