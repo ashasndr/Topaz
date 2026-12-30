@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 
+from topaz import progress
 from topaz.errors import ProfileError, TopazError
 from topaz.export_text import (
     DEFAULT_RANKING,
@@ -125,9 +126,9 @@ def relative_luminance(hex_rgb):
 
 def auto_outline(hex_rgb):
     """
-        light fill gets a black outline, dark fill a white one (spec 6.2)
+        light fill gets a black outline, dark fill a white one
     """
-    return "#FFFFFF" if relative_luminance(hex_rgb) < 0.67 else "#000000"
+    return "#FFFFFF" if relative_luminance(hex_rgb) < 0.4 else "#000000"
 
 
 def ass_time(seconds):
