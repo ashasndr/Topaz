@@ -3,7 +3,7 @@ format = "{Placement}. {Emoji}{BrandEmoji} **{Artists:join(\", \")} - {Title}** 
 band_separator = "-=-=-= {band} =-=-=-"
 
 [export.text.prepend]
-file = "# Ranking {source} {title}\n-# {subtitle}"
+file = "# Ranking {source} {title}{?subtitle}\n-# {subtitle}{/}"
 
 [export.text.append]
 file = "### Average score: {avg_score:.1f}/{max_score}"

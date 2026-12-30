@@ -124,6 +124,8 @@ This is still in an early stage, fades aren't added and more features may get ad
 
 `{Name}` substitutes a value, `{Artists:join(", ")}` joins a list field, `{avg_score:.1f}` formats a number, `{{` and `}}` are literal braces
 
+`{?name}...{/}` renders its content only when `name` is non-empty — `None`, `""` and `[]` count as empty, but `0` still renders. Useful for optional lines, e.g. `{?subtitle}\n-# {subtitle}{/}` adds the subtitle line only when a subtitle was given (this is what keeps the stray `-#` out of exports). No nesting; an unknown name or a missing `{/}` is an error.
+
 - Per entry: every column and derived field, plus `Score`, `Reasoning`, `Placement`, `band`
 - Everywhere: `title`, `subtitle`, `source`, `count`, `avg_score`, `min_score`, `max_score`, `step`, and any extra aggregate names
 
