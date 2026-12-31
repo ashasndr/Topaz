@@ -15,6 +15,38 @@ Both of these tools were made ages ago. Rkall was an absolute horror in terms of
 
 ## Quick guide
 
+### Installation on Nix
+Using the `flake.nix` from this repo, you can add it to your own `flake.nix` in your configuration.
+Example from my own flake.nix configuration:
+```nix
+{
+      inputs = {
+        nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+        topaz = {
+          url = "github:ashasndr/Topaz";
+          inputs.nixpkgs.follows = "nixpkgs";
+        };
+      };
+    
+      outputs = {self,topaz,...}: {
+          nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+            system = "x86_64-linux";
+    
+            modules = [
+                ./configuration.nix
+                home-manager.nixosModules.home-manager
+    
+                ({ pkgs, ... }: {
+                    environment.systemPackages = [
+                        topaz.packages.x86_64-linux.default
+                    ];
+                })
+            ];
+        };
+    };
+}
+```
+
 ### Running topaz
 
 ```bash
@@ -115,11 +147,13 @@ Describes how a dataset becomes text/dc-style markdown:
 | `[export.text.prepend]` / `[export.text.append]` | `file` renders once before/after all entries, `band` renders on band changes |
 | `[[export.text.aggregates]]` | `name`, `stat` (`mean`, `median`, `min`, `max`, `count`, `sum`), `field`, optional `where = { Column = "value" }`; exposed as `{name}` in templates |
 
-Video export profiles carry `[export.video]` instead of `[export.text]`. They cut a `ms_per_track`-long clip starting at `clip_start_s`(*) into each downloaded track, concatenate the clips in ranking order, and render the elements as an ASS (yes, that's the name of it) overlay timed to those clips. The dataset needs the fields the elements reference (e.g. `Colour` for `ncs-vid`).
+Video export profiles carry `[export.video]` instead of `[export.text]`. They cut a `ms_per_track`-long clip into each downloaded track, concatenate the clips in ranking order, and render the elements as an ASS (yes, that's the name of it) overlay timed to those clips. The dataset needs the fields the elements reference (e.g. `Colour` for `ncs-vid`).
 
-(*) -> temporary until drop detection gets added
+Clips start at `clip_start_s`, or when the profile sets `ms_before_drop`, that many milliseconds before the detected drop. Drop detection (`src/topaz/drop.py`) runs once per track on the first video export and caches the result as `drop_ms` in the media cache (`~/.cache/topaz/media.json`). Tracks where no drop was found keep `clip_start_s`. 
 
-This is still in an early stage, drop detection isn't added and more features may get added in the near future.
+If you ever wish to override a detection, hand-edit `drop_ms` in the record (a hand-set value is never overwritten), and delete `analyzed_at` and `drop_ms` from a record to force re-analysis.
+
+This is still in an early stage and more features may get added in the near future.
 
 #### Template names
 
